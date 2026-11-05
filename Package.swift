@@ -24,6 +24,7 @@ let package = Package(
         .testTarget(
             name: "SimpleMDMSwiftTests",
             dependencies: ["SimpleMDMSwift"],
+            resources: [.copy("smoketest.mobileconfig")],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ],

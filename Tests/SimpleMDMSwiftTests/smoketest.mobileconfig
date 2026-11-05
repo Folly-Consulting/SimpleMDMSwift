@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.ripeda.smoketest</string>
+            <key>PayloadIdentifier</key>
+            <string>com.ripeda.smoketest.settings</string>
+            <key>PayloadUUID</key>
+            <string>6B1E8D2A-3C4F-4A5B-9E7D-1F2A3B4C5D6E</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>SmokeTest</key>
+            <true/>
+        </dict>
+    </array>
+    <key>PayloadDisplayName</key>
+    <string>Swift Smoke Test</string>
+    <key>PayloadIdentifier</key>
+    <string>com.ripeda.smoketest</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>9C8B7A6D-5E4F-4D3C-8B2A-0F1E2D3C4B5A</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>
