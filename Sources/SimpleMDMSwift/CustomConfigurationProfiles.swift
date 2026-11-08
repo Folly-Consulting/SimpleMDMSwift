@@ -46,4 +46,13 @@ public class CustomConfigurationProfiles: Connection {
         try await deleteData("\(endpoint)/\(profileId)")
     }
     
+    /// assign to device
+    public func assignProfileToDevice(profileId: String, deviceId: String) async throws -> APIResponse {
+        try await postData("\(endpoint)/\(profileId)/devices/\(deviceId)")
+    }
+    
+    /// unassign from device
+    public func unassignProfileFromDevice(profileId: String, deviceId: String) async throws -> APIResponse {
+        try await deleteData("\(endpoint)/\(profileId)/devices/\(deviceId)")
+    }
 }

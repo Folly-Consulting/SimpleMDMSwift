@@ -73,4 +73,15 @@ final class SmokeTests: XCTestCase {
             print(group.attributes.name, "→ Device IDs:", deviceIDs, "-> apps", appIDs)
         }
     }
+    
+    func testListLogs() async throws {
+        let logs = Logs(apiKey: apiKey)
+        let list = try await logs.listLogs(maxItems: 10)
+        let first = try XCTUnwrap(list.first, "No logs found")
+        let log = try await logs.getLog(logId: first.id)
+        XCTAssertEqual(log.id, first.id)
+        
+        print("there are \(list.count) logs. First:", first.attributes.eventType ?? "?", first.attributes.at ?? "?")
+        
+    }
 }

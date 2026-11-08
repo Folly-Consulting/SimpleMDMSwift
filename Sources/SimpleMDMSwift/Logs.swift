@@ -10,8 +10,13 @@ public class Logs: Connection {
         super.init(apiKey: apiKey, proxyDictionary: proxyDictionary)
     }
     /// list logs
-    public func listLogs() async throws -> [Log] {
-        try await getResources(endpoint)
+    public func listLogs(maxItems: Int? = nil) async throws -> [Log] {
+        return try await getResources(endpoint, maxItems: maxItems)
+    }
+    
+    /// get one log
+    public func getLog(logId: String) async throws -> Log {
+        try await getResource("\(endpoint)/\(logId)")
     }
     
 }

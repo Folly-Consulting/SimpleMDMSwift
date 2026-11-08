@@ -43,13 +43,13 @@ public struct APIResponse {
     }
 }
 
-struct ListResponse<Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>: Decodable {
-        let data: [Resource<Attributes, Relationships>]
+struct ListResponse<ID: Decodable & Sendable & CustomStringConvertible, Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>: Decodable {
+        let data: [Resource<ID, Attributes, Relationships>]
         let hasMore: Bool?
     }
 
-struct SingleResponse<Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>: Decodable {
-    let data: Resource<Attributes, Relationships>
+struct SingleResponse<ID: Decodable & Sendable & CustomStringConvertible, Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>: Decodable {
+    let data: Resource<ID, Attributes, Relationships>
 }
 
 struct DataResponse<Payload: Decodable>: Decodable {
@@ -125,13 +125,14 @@ public class Connection {
     /// Fetches every page of a list endpoint and decodes each item as 'Resource<Attributes>'
     ///
     
-    func getResources<Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>(
+    func getResources<ID: Decodable & Sendable & CustomStringConvertible, Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>(
         _ url: String,
-        params: [String: String]? = nil
-    ) async throws -> [Resource<Attributes, Relationships>] {
+        params: [String: String]? = nil,
+        maxItems: Int? = nil
+    ) async throws -> [Resource<ID, Attributes, Relationships>] {
         let decoder = makeDecoder()
-        var results: [Resource<Attributes, Relationships>] = []
-        var startingAfter = 0
+        var results: [Resource<ID, Attributes, Relationships>] = []
+        var startingAfter: String? = nil
         var hasMore = true
         
         while hasMore {
@@ -140,7 +141,7 @@ public class Connection {
             }
             var queryItems = [
                 URLQueryItem(name: "limit", value: "100"),
-                URLQueryItem(name: "starting_after", value: startingAfter.description)
+                URLQueryItem(name: "starting_after", value: startingAfter)
             ]
             if let params {
                 queryItems += params.map { URLQueryItem(name: $0.key, value: $0.value)}
@@ -152,14 +153,17 @@ public class Connection {
             }
             
             let data = try await performGet(requestURL)
-            let page = try decoder.decode(ListResponse<Attributes,Relationships>.self, from: data)
+            let page = try decoder.decode(ListResponse<ID, Attributes,Relationships>.self, from: data)
             
             results.append(contentsOf: page.data)
+            if let maxItems, results.count >= maxItems {
+                return Array(results.prefix(maxItems))
+            }
             hasMore = page.hasMore ?? false
             
             if hasMore {
                 guard let last =  page.data.last else { break }
-                startingAfter = last.id
+                startingAfter = last.id.description
             }
         }
         return results
@@ -174,7 +178,7 @@ public class Connection {
         return try makeDecoder().decode(DataResponse<Payload>.self, from: data).data
     }
     
-    func getResource<Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>(_ url: String) async throws -> Resource<Attributes, Relationships> {
+    func getResource<ID: Decodable & Sendable & CustomStringConvertible, Attributes: Decodable & Sendable, Relationships: Decodable & Sendable>(_ url: String) async throws -> Resource<ID, Attributes, Relationships> {
         try await getPayload(url)
     }
     
