@@ -22,7 +22,7 @@ public class Apps: Connection {
     }
     
     /// get a single app
-    public func getApp(appId: String) async throws -> App {
+    public func getApp(appId: Int) async throws -> App {
         try await getResource("\(endpoint)/\(appId)")
     }
     
@@ -44,7 +44,7 @@ public class Apps: Connection {
     }
     
     /// update an app's information
-    public func updateApp(appId: String, binary: URL? = nil, name: String? = nil) async throws -> APIResponse {
+    public func updateApp(appId: Int, binary: URL? = nil, name: String? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         var files: [UploadFile] = []
         
@@ -62,7 +62,7 @@ public class Apps: Connection {
     }
     
     /// delete an app
-    public func deleteApp(appId: String) async throws -> APIResponse {
+    public func deleteApp(appId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(appId)")
     }
     

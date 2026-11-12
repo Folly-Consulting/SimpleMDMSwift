@@ -41,12 +41,12 @@ public class AssignmentGroups: Connection {
     }
     
     /// update assignment group information
-    public func updateAssignmentGroup(groupId: String, name: String? = nil, priority: String? = nil, autoDeploy: String? = nil) async throws -> APIResponse {
+    public func updateAssignmentGroup(groupId: String, name: String? = nil, priority: Int? = nil, autoDeploy: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let name, !name.isEmpty { data["name"] = name }
-        if let priority, !priority.isEmpty { data["priority"] = priority }
-        if let autoDeploy, !autoDeploy.isEmpty { data["auto_deploy"] = autoDeploy}
+        if let priority { data["priority"] = String(priority) }
+        if let autoDeploy { data["auto_deploy"] = String(autoDeploy) }
         
         guard !data.isEmpty else {
             throw SimpleMDMError.apiError("Nothing to pass, Name Required, Priority & Auto Deploy optional")
@@ -67,7 +67,7 @@ public class AssignmentGroups: Connection {
     // MARK: App manipulation
     
     /// assign app
-    public func assignApp(groupId: String, appId: String, installType: InstallType? = nil, deploymentType: DeploymentType? = nil) async throws -> APIResponse {
+    public func assignApp(groupId: String, appId: Int, installType: InstallType? = nil, deploymentType: DeploymentType? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let installType { data["install_type"] = installType.rawValue }
@@ -77,7 +77,7 @@ public class AssignmentGroups: Connection {
     }
     
     /// unassign app
-    public func unassignApp(groupId: String, appId: String) async throws -> APIResponse {
+    public func unassignApp(groupId: String, appId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/apps/\(appId)")
     }
     
@@ -94,7 +94,7 @@ public class AssignmentGroups: Connection {
     // MARK: Device Manipulation
     
     /// assign device
-    public func assignDevice(groupId: String, deviceId: String, removeOthers: Bool? = nil) async throws -> APIResponse {
+    public func assignDevice(groupId: String, deviceId: Int, removeOthers: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         if let removeOthers {
             data["remove_others"] = String(removeOthers)
@@ -103,19 +103,19 @@ public class AssignmentGroups: Connection {
     }
     
     /// unassign device
-    public func unassignDevice(groupId: String, deviceId: String) async throws -> APIResponse {
+    public func unassignDevice(groupId: String, deviceId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/devices/\(deviceId)")
     }
     
     // MARK: Profile Manipulation
     
     /// assign profile
-    public func assignProfile(groupId: String, profileId: String) async throws -> APIResponse {
+    public func assignProfile(groupId: String, profileId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/profiles/\(profileId)")
     }
     
     /// unassign profile
-    public func unassignProfile(groupId: String, profileId: String) async throws -> APIResponse {
+    public func unassignProfile(groupId: String, profileId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/profiles/\(profileId)")
     }
     

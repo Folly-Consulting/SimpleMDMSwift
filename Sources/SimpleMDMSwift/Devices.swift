@@ -32,12 +32,12 @@ public class Devices: Connection {
     }
     
     /// get single device
-    public func getDevice(deviceId: String) async throws -> Device {
+    public func getDevice(deviceId: Int) async throws -> Device {
         try await getResource("\(endpoint)/\(deviceId)")
     }
     
     /// update device
-    public func updateDevice(deviceId: String, name: String? = nil, deviceName: String? = nil) async throws -> APIResponse {
+    public func updateDevice(deviceId: Int, name: String? = nil, deviceName: String? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let name, !name.isEmpty { data["name"] = name }
@@ -50,27 +50,27 @@ public class Devices: Connection {
     }
     
     /// list installed apps
-    public func listInstalledApps(deviceId: String) async throws -> [InstalledApp] {
+    public func listInstalledApps(deviceId: Int) async throws -> [InstalledApp] {
         try await getResources("\(endpoint)/\(deviceId)/installed_apps")
     }
     
     /// list installed profiles
-    public func listDeviceProfiles(deviceId: String) async throws -> [InstalledProfile] {
+    public func listDeviceProfiles(deviceId: Int) async throws -> [InstalledProfile] {
         try await getResources("\(endpoint)/\(deviceId)/profiles")
     }
     
     /// push assigned apps
-    public func pushAssignedApps(deviceId: String) async throws -> APIResponse {
+    public func pushAssignedApps(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/push_apps")
     }
     
     /// refresh device information
-    public func refreshInformation(deviceId: String) async throws -> APIResponse {
+    public func refreshInformation(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/refresh")
     }
     
     /// restart device
-    public func restartDevice(deviceId: String, notifyUser: Bool? = nil) async throws -> APIResponse {
+    public func restartDevice(deviceId: Int, notifyUser: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let notifyUser { data["notify_user"] = String(notifyUser) }
@@ -79,12 +79,12 @@ public class Devices: Connection {
     }
     
     /// shutdown device
-    public func shutdownDevice(deviceId: String) async throws -> APIResponse {
+    public func shutdownDevice(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/shutdown")
     }
     
     /// lock device
-    public func lockDevice(deviceId: String, message: String? = nil, phoneNumber: String? = nil, pin: String? = nil) async throws -> APIResponse {
+    public func lockDevice(deviceId: Int, message: String? = nil, phoneNumber: String? = nil, pin: String? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let message, !message.isEmpty { data["message"] = message }
@@ -95,7 +95,7 @@ public class Devices: Connection {
     }
     
     /// erase device
-    public func eraseDevice(deviceId: String, clearCustomAttributes: Bool? = nil, disableActivationLock: Bool? = nil, returnToService: Bool? = nil, unassignDirectProfiles: Bool? = nil) async throws -> APIResponse {
+    public func eraseDevice(deviceId: Int, clearCustomAttributes: Bool? = nil, disableActivationLock: Bool? = nil, returnToService: Bool? = nil, unassignDirectProfiles: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let clearCustomAttributes { data["clear_custom_attributes"] = String(clearCustomAttributes) }
@@ -107,7 +107,7 @@ public class Devices: Connection {
     }
     
     /// update OS
-    public func updateOS(deviceId: String, osUpdateMode: OSUpdateMode? = nil, versionType: VersionType? = nil) async throws -> APIResponse {
+    public func updateOS(deviceId: Int, osUpdateMode: OSUpdateMode? = nil, versionType: VersionType? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let osUpdateMode { data["os_update_mode"] = osUpdateMode.rawValue }
@@ -117,17 +117,17 @@ public class Devices: Connection {
     }
     
     /// list custom attributes
-    public func listCustomAttributes(deviceId: String) async throws -> [DeviceCustomAttribute] {
+    public func listCustomAttributes(deviceId: Int) async throws -> [DeviceCustomAttribute] {
         try await getResources("\(endpoint)/\(deviceId)/custom_attribute_values")
     }
     
     /// disable activation lock
-    public func disableActivationLock(deviceId: String) async throws -> APIResponse {
+    public func disableActivationLock(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/disable_activation_lock")
     }
     
     /// unenroll device
-    public func unenrollDevice(deviceId: String, unassignDirectProfiles: Bool? = nil) async throws -> APIResponse {
+    public func unenrollDevice(deviceId: Int, unassignDirectProfiles: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let unassignDirectProfiles { data["unassign_direct_profiles"] = String(unassignDirectProfiles) }
@@ -136,7 +136,7 @@ public class Devices: Connection {
     }
     
     /// delete device
-    public func deleteDevice(deviceId: String) async throws -> APIResponse {
+    public func deleteDevice(deviceId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(deviceId)")
     }
 }

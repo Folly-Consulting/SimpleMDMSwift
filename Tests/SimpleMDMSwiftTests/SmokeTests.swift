@@ -18,7 +18,7 @@ final class SmokeTests: XCTestCase {
         let list = try await devices.listDevices()
         let first = try XCTUnwrap(list.first, "No devices found")
         
-        let device = try await devices.getDevice(deviceId: String(first.id))
+        let device = try await devices.getDevice(deviceId: Int(first.id))
         XCTAssertEqual(device.id, first.id)
         let groupIDs = device.relationships?.groups?.data.map(\.id) ?? []
         print(device.attributes.name, device.attributes.osVersion ?? "no OS version", "→ groups:", groupIDs)
@@ -41,8 +41,6 @@ final class SmokeTests: XCTestCase {
         
         let created = try await profiles.createProfile(name: "SmokeTest", mobileconfig: file, attributeSupport: false)
         
-        print("Response body:", String(data: created.data, encoding: .utf8) ?? "<not text>")
-        
         XCTAssertTrue(created.isSuccess, "Create failed with status \(created.statusCode)")
         
         if !created.isSuccess {
@@ -52,11 +50,12 @@ final class SmokeTests: XCTestCase {
         // Get the profile ID
         let json = try created.json() as? [String: Any]
         let data = json?["data"] as? [String: Any]
-        let id = try XCTUnwrap(data?["id"], "No ID in create response")
+        let id = try XCTUnwrap(data?["id"] as? Int, "No ID in create response")
         
-        let deleted = try await profiles.deleteProfile(profileId: "\(id)")
+        let deleted = try await profiles.deleteProfile(profileId: id)
         XCTAssertTrue(deleted.isSuccess, "Delete failed with status \(deleted.statusCode)")
     }
+    
     func testListProfiles() async throws {
         let profiles = try await CustomConfigurationProfiles(apiKey: apiKey).listProfiles()
         for profile in profiles {

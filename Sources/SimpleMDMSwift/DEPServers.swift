@@ -16,22 +16,22 @@ public class DEPServers: Connection {
     }
     
     /// retrieve one
-    public func getDEPServer(serverId: String) async throws -> DEPServer {
+    public func getDEPServer(serverId: Int) async throws -> DEPServer {
         try await getResource("\(endpoint)/\(serverId)")
     }
     
     /// sync with Apple
-    public func syncDEPServer(serverId: String) async throws -> APIResponse {
+    public func syncDEPServer(serverId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/dep_devices")
     }
     
     /// list DEP devices
-    public func listDEPDevices(serverId: String) async throws -> [DEPDevice] {
+    public func listDEPDevices(serverId: Int) async throws -> [DEPDevice] {
         try await getResources("\(endpoint)/dep_devices")
     }
     
     /// get one DEP device
-    public func getDEPDevice(serverId: String, deviceId: String) async throws -> DEPDevice {
+    public func getDEPDevice(serverId: Int, deviceId: Int) async throws -> DEPDevice {
         try await getResource("\(endpoint)/dep_devices/\(deviceId)")
     }
 }

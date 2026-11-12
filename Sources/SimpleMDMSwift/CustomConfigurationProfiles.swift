@@ -28,7 +28,7 @@ public class CustomConfigurationProfiles: Connection {
     }
     
     /// update profile
-    public func updateProfile(profileId: String, name: String? = nil, mobileconfig: URL? = nil) async throws -> APIResponse {
+    public func updateProfile(profileId: Int, name: String? = nil, mobileconfig: URL? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         var files: [UploadFile] = []
         
@@ -42,17 +42,17 @@ public class CustomConfigurationProfiles: Connection {
     }
     
     /// delete profile
-    public func deleteProfile(profileId: String) async throws -> APIResponse {
+    public func deleteProfile(profileId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(profileId)")
     }
     
     /// assign to device
-    public func assignProfileToDevice(profileId: String, deviceId: String) async throws -> APIResponse {
+    public func assignProfileToDevice(profileId: Int, deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(profileId)/devices/\(deviceId)")
     }
     
     /// unassign from device
-    public func unassignProfileFromDevice(profileId: String, deviceId: String) async throws -> APIResponse {
+    public func unassignProfileFromDevice(profileId: Int, deviceId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(profileId)/devices/\(deviceId)")
     }
 }

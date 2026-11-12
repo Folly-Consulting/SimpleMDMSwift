@@ -12,7 +12,7 @@ public class LostMode: Connection {
     }
     
     /// enable lost mode
-    public func enableLostMode(deviceId: String, message: String? = nil, phoneNumber: String? = nil, footnote: String? = nil) async throws -> APIResponse {
+    public func enableLostMode(deviceId: Int, message: String? = nil, phoneNumber: String? = nil, footnote: String? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let message, !message.isEmpty { data["message"] = message }
@@ -23,17 +23,17 @@ public class LostMode: Connection {
     }
     
     /// disable lost mode
-    public func disableLostMode(deviceId: String) async throws -> APIResponse {
+    public func disableLostMode(deviceId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(deviceId)/lost_mode")
     }
     
     /// play a sound
-    public func playSound(deviceId: String) async throws -> APIResponse {
+    public func playSound(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/lost_mode/play_sound")
     }
     
     /// update location
-    public func updateLocation(deviceId: String) async throws -> APIResponse {
+    public func updateLocation(deviceId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(deviceId)/lost_mode/update_location")
     }
 }
