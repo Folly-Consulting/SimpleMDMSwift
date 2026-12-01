@@ -31,7 +31,7 @@ public class AssignmentGroups: Connection {
     }
     
     /// get single assignment group
-    public func getAssignmentGroup(groupId: String) async throws -> AssignmentGroup {
+    public func getAssignmentGroup(groupId: Int) async throws -> AssignmentGroup {
         try await getResource("\(endpoint)/\(groupId)")
     }
     
@@ -41,7 +41,7 @@ public class AssignmentGroups: Connection {
     }
     
     /// update assignment group information
-    public func updateAssignmentGroup(groupId: String, name: String? = nil, priority: Int? = nil, autoDeploy: Bool? = nil) async throws -> APIResponse {
+    public func updateAssignmentGroup(groupId: Int, name: String? = nil, priority: Int? = nil, autoDeploy: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let name, !name.isEmpty { data["name"] = name }
@@ -55,19 +55,19 @@ public class AssignmentGroups: Connection {
     }
     
     /// clone assignment group
-    public func cloneAssignmentGroup(groupId: String) async throws -> APIResponse {
+    public func cloneAssignmentGroup(groupId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/clone")
     }
     
     /// delete assignment group
-    public func deleteAssignmentGroup(groupId: String) async throws -> APIResponse {
+    public func deleteAssignmentGroup(groupId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)")
     }
     
     // MARK: App manipulation
     
     /// assign app
-    public func assignApp(groupId: String, appId: Int, installType: InstallType? = nil, deploymentType: DeploymentType? = nil) async throws -> APIResponse {
+    public func assignApp(groupId: Int, appId: Int, installType: InstallType? = nil, deploymentType: DeploymentType? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         
         if let installType { data["install_type"] = installType.rawValue }
@@ -77,24 +77,24 @@ public class AssignmentGroups: Connection {
     }
     
     /// unassign app
-    public func unassignApp(groupId: String, appId: Int) async throws -> APIResponse {
+    public func unassignApp(groupId: Int, appId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/apps/\(appId)")
     }
     
     /// push apps
-    public func pushApps(groupId: String) async throws -> APIResponse {
+    public func pushApps(groupId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/update_apps")
     }
     
     /// update apps
-    public func updateApps(groupId: String) async throws -> APIResponse {
+    public func updateApps(groupId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/update_apps")
     }
     
     // MARK: Device Manipulation
     
     /// assign device
-    public func assignDevice(groupId: String, deviceId: Int, removeOthers: Bool? = nil) async throws -> APIResponse {
+    public func assignDevice(groupId: Int, deviceId: Int, removeOthers: Bool? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         if let removeOthers {
             data["remove_others"] = String(removeOthers)
@@ -103,24 +103,24 @@ public class AssignmentGroups: Connection {
     }
     
     /// unassign device
-    public func unassignDevice(groupId: String, deviceId: Int) async throws -> APIResponse {
+    public func unassignDevice(groupId: Int, deviceId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/devices/\(deviceId)")
     }
     
     // MARK: Profile Manipulation
     
     /// assign profile
-    public func assignProfile(groupId: String, profileId: Int) async throws -> APIResponse {
+    public func assignProfile(groupId: Int, profileId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/profiles/\(profileId)")
     }
     
     /// unassign profile
-    public func unassignProfile(groupId: String, profileId: Int) async throws -> APIResponse {
+    public func unassignProfile(groupId: Int, profileId: Int) async throws -> APIResponse {
         try await deleteData("\(endpoint)/\(groupId)/profiles/\(profileId)")
     }
     
     /// sync profiles, rate limited to once every ~30 seconds
-    public func syncProfiles(groupId: String) async throws -> APIResponse {
+    public func syncProfiles(groupId: Int) async throws -> APIResponse {
         try await postData("\(endpoint)/\(groupId)/sync_profiles")
     }
 }

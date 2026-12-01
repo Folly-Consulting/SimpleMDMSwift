@@ -2,7 +2,7 @@
 
 ## Summary
 
-This is a project based on SimpleMDMpy by Steve Kueng. This started as a project for me to learn how to work in swift after being semi familiar with Python. It will likely be an evolving project as I integrate this package with other applications.
+This is a project based on SimpleMDMpy by Steve Kueng (https://github.com/SteveKueng/simpleMDMpy). This started as a project for me to learn how to work in swift after being semi familiar with Python. It will likely be an evolving project as I integrate this package with other applications. 
 
 ---
 
@@ -12,7 +12,7 @@ Add SimpleMDMSwift to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Folly-Consulting/SimpleMDMSwift", from: "0.2.0"),
+    .package(url: "https://github.com/Folly-Consulting/SimpleMDMSwift", from: "1.0.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: ["SimpleMDMSwift"]),
@@ -82,6 +82,54 @@ do {
 ```
 
 Command methods don't throw an error status. Check `response.isSuccess` instead.
+
+## Running the tests
+
+The tests are **live smoke tests**: they call the real SimpleMDM API rather than a mock. They need an API key, and some of them create and delete objects in that account.
+
+> ⚠️ **Use a test or sandbox SimpleMDM account, not a production one.** The write tests clean up after themselves, but if a test fails partway through, what it created is left behind.
+
+### What the tests do
+
+| Test | Reads | Writes |
+| --- | --- | --- |
+| `testAccountDetails` | Account name and country code | — |
+| `testGetDevice` | Lists devices, then fetches the first one | — |
+| `testListProfiles` | Custom configuration profiles | — |
+| `testListAssignmentGroups` | Assignment groups | — |
+| `testListLogs` | The 10 most recent log entries | — |
+| `testCreateAndDeleteCustomAttribute` | — | Creates a custom attribute named `swift_smoke_test`, then deletes it |
+| `testUploadProfile` | — | Uploads a profile named `SmokeTest` (bundled `smoketest.mobileconfig`), then deletes it |
+
+`testGetDevice` needs at least one enrolled device in the account.
+
+If a write test fails before its cleanup step, delete the leftover `swift_smoke_test` attribute or `SmokeTest` profile in the SimpleMDM dashboard before running the tests again.
+
+### Requirements
+
+- An API key from **Settings → API** in SimpleMDM, with read and write access to the account, devices, custom attributes, profiles, assignment groups and logs.
+- The key in the `SIMPLEMDM_API_KEY` environment variable. **Never commit it**, or paste it into code or issues.
+
+### From Terminal
+
+```bash
+read -s SIMPLEMDM_API_KEY && export SIMPLEMDM_API_KEY   # paste the key; it won't be shown
+swift test
+```
+
+### In Xcode
+
+Edit the scheme (**Product → Scheme → Edit Scheme…**), and under **Run → Arguments → Environment Variables**, add `SIMPLEMDM_API_KEY`. The **Test** action uses the Run action's variables by default. Then run the tests with ⌘U.
+
+Keep the scheme **unshared** (uncheck **Shared** in **Manage Schemes**), so it's saved in `xcuserdata/`, which is gitignored. If Xcode offers to create a **test plan**, decline: test plans are saved in the repository, and would store the key in a file that gets committed.
+
+### On Linux (Docker)
+
+```bash
+docker run --rm -e SIMPLEMDM_API_KEY -v "$PWD":/work -w /work swift:latest swift test --build-system native
+```
+
+`--build-system native` makes sure the bundled `smoketest.mobileconfig` is found.
 # Module Examples
 
 Note that each example stands alone.
