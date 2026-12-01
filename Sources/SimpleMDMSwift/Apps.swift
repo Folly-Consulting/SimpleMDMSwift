@@ -27,7 +27,7 @@ public class Apps: Connection {
     }
     
     /// upload an app
-    public func createApp(source: AppSource, name: String? = nil) async throws -> APIResponse {
+    public func createApp(source: AppSource, name: String? = nil, progress: UploadProgress? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         var files: [UploadFile] = []
         
@@ -40,11 +40,11 @@ public class Apps: Connection {
             files.append(try makeUpload(from: url))
         }
         if let name, !name.isEmpty { data["name"] = name }
-        return try await postData(endpoint, data: data, files: files)
+        return try await postData(endpoint, data: data, files: files, progress: progress)
     }
     
     /// update an app's information
-    public func updateApp(appId: Int, binary: URL? = nil, name: String? = nil) async throws -> APIResponse {
+    public func updateApp(appId: Int, binary: URL? = nil, name: String? = nil, progress: UploadProgress? = nil) async throws -> APIResponse {
         var data: [String: String] = [:]
         var files: [UploadFile] = []
         
@@ -58,7 +58,7 @@ public class Apps: Connection {
             throw SimpleMDMError.apiError("Nothing to update: pass a binary, a name, or both")
         }
         
-        return try await patchData("\(endpoint)/\(appId)", data: data, files: files)
+        return try await patchData("\(endpoint)/\(appId)", data: data, files: files, progress: progress)
     }
     
     /// delete an app
