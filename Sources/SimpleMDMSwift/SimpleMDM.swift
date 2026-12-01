@@ -30,6 +30,23 @@ struct UploadFile {
     public let data: Data
 }
 
+public typealias UploadProgress = @Sendable (_ fractionCompleted: Double) -> Void
+
+final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+    let onProgress: UploadProgress
+    
+    init(_ onProgress: @escaping UploadProgress) {
+        self.onProgress = onProgress
+    }
+    
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard totalBytesExpectedToSend > 0 else {return }
+        onProgress(Double(totalBytesSent) / Double(totalBytesExpectedToSend))
+    }
+}
+
+
 public struct APIResponse {
     public let statusCode: Int
     public let data: Data
@@ -191,20 +208,20 @@ public class Connection {
     
     /// PATCH
     
-    func patchData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil) async throws -> APIResponse {
-        try await send(method: "PATCH", url: url, data: data, files: files)
+    func patchData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil, progress: UploadProgress? = nil) async throws -> APIResponse {
+        try await send(method: "PATCH", url: url, data: data, files: files, progress: progress)
     }
     
     /// POST
     
-    func postData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil) async throws -> APIResponse {
-        try await send(method: "POST", url: url, data: data, files: files)
+    func postData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil, progress: UploadProgress? = nil) async throws -> APIResponse {
+        try await send(method: "POST", url: url, data: data, files: files, progress: progress)
     }
     
     /// PUT
     
-    func putData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil) async throws -> APIResponse {
-        try await send(method: "PUT", url: url, data: data, files: files)
+    func putData(_ url: String, data: [String: String] = [:], files: [UploadFile]? = nil, progress: UploadProgress? = nil) async throws -> APIResponse {
+        try await send(method: "PUT", url: url, data: data, files: files, progress: progress)
     }
     
     /// DELETE
@@ -233,7 +250,8 @@ public class Connection {
     private func send(method: String,
                       url: String,
                       data: [String: String]?,
-                      files: [UploadFile]?) async throws -> APIResponse {
+                      files: [UploadFile]?,
+                      progress: UploadProgress? = nil) async throws -> APIResponse {
         guard let requestURL = URL(string: url) else {
             throw SimpleMDMError.invalidURL(url)
         }
@@ -242,16 +260,30 @@ public class Connection {
         request.httpMethod = method
         request.setValue(authorizationHeader, forHTTPHeaderField: "Authorization")
         
+        var bodyData: Data? = nil
         if let files, !files.isEmpty {
             let boundary = "Boundary-\(UUID().uuidString)"
             request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-            request.httpBody = multipartBody(fields: data ?? [:], files: files, boundary: boundary)
+            bodyData = multipartBody(fields: data ?? [:], files: files, boundary: boundary)
         } else if let data, !data.isEmpty {
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            request.httpBody = formEncoded(data).data(using: .utf8)
+            bodyData = formEncoded(data).data(using: .utf8)
         }
         
-        let (body, response) = try await session.data(for: request)
+        let result: (Data, URLResponse)
+        #if canImport(FoundationNetworking)
+        request.httpBody = bodyData
+        result = try await session.data(for: request)
+        #else
+        if let bodyData, let progress {
+            result = try await session.upload(for: request, from: bodyData, delegate: UploadProgressDelegate(progress))
+        } else {
+            request.httpBody = bodyData
+            result = try await session.data(for: request)
+        }
+        #endif
+        
+        let (body, response) = result
         guard let http = response as? HTTPURLResponse else {
             throw SimpleMDMError.invalidResponse
         }
