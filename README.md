@@ -20,7 +20,7 @@ targets: [
 ```
 
 
-Requires Swift 6, and macOS 12 / iOS 15 or later. Linux is supported.
+Requires Swift 6.4, and macOS 12 / iOS 15 or later. Linux is supported.
 
 ## Quick Start
 
@@ -219,7 +219,7 @@ let response = try await assignmentGroups.deleteAssignmentGroup(groupId: 1234)
 // Assign App -> Requires Group ID, App ID, Install Type, Deployment Type
 // assignApp()
 
-let response = try await assignmentGroups.assignApp(groupId: 1234, appId: 5678, deploymentType: .munki, installType: .managed)
+let response = try await assignmentGroups.assignApp(groupId: 1234, appId: 5678, installType: .managed, deploymentType: .munki)
 
 // Unassign App -> Requires Group ID, App ID
 // unassignApp()
@@ -246,7 +246,7 @@ let response = try await assignmentGroups.assignDevice(groupId: 1234, deviceId: 
 // Unassign Device -> Requires Group ID, Device ID
 // unassignDevice()
 
-let response = try await assignmentGroups.unassignDevice(deviceId: 1234, groupId: 5678)
+let response = try await assignmentGroups.unassignDevice(groupId: 5678, deviceId: 1234)
 
 // MARK: Profile Manipulation
 
